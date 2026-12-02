@@ -601,8 +601,7 @@
       {
         "type": "text",
         "id": "promo_name",
-        "label": "Event name",
-        "default": "Black Friday"
+        "label": "Event name"
       },
       {
         "type": "text",
