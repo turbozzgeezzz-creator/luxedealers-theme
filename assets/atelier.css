@@ -2369,6 +2369,7 @@ html[data-theme="dark"] .coll-about__intro .rte a, html[data-theme="dark"] .coll
 .trk__stages li { display: grid; gap: 2px; font-size: 13px; color: var(--c-muted, #5B6474); }
 .trk__stages li:nth-child(2) { text-align: center; } .trk__stages li:nth-child(3) { text-align: center; } .trk__stages li:last-child { text-align: right; }
 .trk__stages li.is-done { color: var(--c-text, #14213D); }
+.trk__stages li:not(.is-done) { opacity: .45; } .trk__stages li:not(.is-done) strong { font-weight: 500; }
 .trk__stages li.is-now strong { color: var(--blue, #1E4FA8); }
 .trk__latest, .trk__num { display: grid; gap: 3px; padding: 14px 16px; border-radius: 12px; background: rgba(30,79,168,.06); margin: 0 0 10px; }
 .trk__latest strong { font-size: 16px; }

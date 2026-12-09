@@ -67,8 +67,16 @@
     var line;
     if (d.cancelled) line = 'Placed ' + day(d.placedAt) + '. Contact us if you have any questions.';
     else if (delivered) line = 'Delivered' + (deliveredAt ? ' on ' + day(deliveredAt) : '') + '. We hope you love it.';
-    else if (est) line = 'Estimated delivery ' + day(est);
-    else if (shipped) line = 'Shipped ' + day(shippedAt) + ' · Expected ' + day(addDays(shippedAt, 7)) + ' to ' + day(addDays(shippedAt, 14));
+    else if (est && new Date(est) > Date.now()) line = 'Estimated delivery ' + day(est);
+    else if (shipped) {
+      // Estimate from when the parcel actually left China (first departure / collection scan), not from when the order was
+      // handed to the forwarder: that can be a week earlier and made the page promise dates that had already passed.
+      var left = scans.filter(function (x) { return /depart|collected|flight|export|handed over to (the )?(airline|carrier)/i.test(x.text || ''); })
+        .map(function (x) { return x.at; }).sort()[0];
+      var from = left ? addDays(left, 8) : addDays(shippedAt, 14), to = left ? addDays(left, 16) : addDays(shippedAt, 24);
+      if (Date.now() < to.getTime()) line = (left ? 'Left China ' + day(left) : 'Shipped ' + day(shippedAt)) + ' · Expected ' + day(from) + ' to ' + day(to);
+      else line = 'Taking a little longer than usual · Still on its way. If it hasn\u2019t moved for 10 days, email us and we\u2019ll chase it.';
+    }
     else line = 'Placed ' + day(d.placedAt) + ' · Most orders ship within 3 to 7 business days';
     var steps = [['Ordered', d.placedAt], ['Shipped', shippedAt], ['In transit', (sh[0] && sh[0].inTransitAt) || null], ['Delivered', deliveredAt]];
     var html = '<div class="trk__head"><span class="trk__eyebrow">Order ' + esc(d.name) + '</span><h2 class="trk__title">' + esc(title) + '</h2><p class="trk__line">' + esc(line) + '</p></div>';
