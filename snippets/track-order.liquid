@@ -69,12 +69,9 @@
     else if (delivered) line = 'Delivered' + (deliveredAt ? ' on ' + day(deliveredAt) : '') + '. We hope you love it.';
     else if (est && new Date(est) > Date.now()) line = 'Estimated delivery ' + day(est);
     else if (shipped) {
-      // Estimate from when the parcel actually left China (first departure / collection scan), not from when the order was
-      // handed to the forwarder: that can be a week earlier and made the page promise dates that had already passed.
-      var left = scans.filter(function (x) { return /depart|collected|flight|export|handed over to (the )?(airline|carrier)/i.test(x.text || ''); })
-        .map(function (x) { return x.at; }).sort()[0];
-      var from = left ? addDays(left, 8) : addDays(shippedAt, 14), to = left ? addDays(left, 16) : addDays(shippedAt, 24);
-      if (Date.now() < to.getTime()) line = (left ? 'Left China ' + day(left) : 'Shipped ' + day(shippedAt)) + ' · Expected ' + day(from) + ' to ' + day(to);
+      // About 2.5 weeks after the order is fulfilled (handed to the forwarder): shown as 15 to 20 days after shipping.
+      var from = addDays(shippedAt, 15), to = addDays(shippedAt, 20);
+      if (Date.now() < to.getTime()) line = 'Shipped ' + day(shippedAt) + ' · Expected ' + day(from) + ' to ' + day(to);
       else line = 'Taking a little longer than usual · Still on its way. If it hasn\u2019t moved for 10 days, email us and we\u2019ll chase it.';
     }
     else line = 'Placed ' + day(d.placedAt) + ' · Most orders ship within 3 to 7 business days';
